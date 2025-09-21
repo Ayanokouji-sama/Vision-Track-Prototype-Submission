@@ -4,7 +4,7 @@ import { Menu, User, Send, Mic, Paperclip } from 'lucide-react';
 import counselorAvatar from '../assets/avatar.png';
 import { ReactComponent as MyLogo } from '../assets/my-logo.svg';
 
-// This component uses YOUR original logic with the NEW design.
+
 const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -17,7 +17,7 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
 
   const sessionId = sessionData?.session_id;
 
-  // Your original useEffect for loading chat history - NO CHANGES
+  
   useEffect(() => {
     const loadChatHistory = async () => {
       if (!sessionId) {
@@ -41,29 +41,25 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
     loadChatHistory();
   }, [sessionId]);
 
-  // Your original auto-scroll logic - NO CHANGES
+ 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // Your original function for sending messages - NO CHANGES
+  
   const handleSendMessage = async () => {
-    // Prevent sending if the AI is already typing or there's no valid input.
+    
     if (isTyping || (!inputMessage.trim() && !selectedFile) || !sessionId) return;
 
-    // --- LOGIC FOR HANDLING FILE UPLOADS (NOW CORRECTED) ---
+    
     if (selectedFile) {
       const file = selectedFile;
-      // Show an immediate "uploading" state to the user.
+      
       setInputMessage(`Uploading: ${file.name}`);
       setIsTyping(true); 
 
       try {
-        // Step 1: Actually upload the file using the API function.
-        // IMPORTANT: Make sure 'uploadResume' is imported from your api.js file.
         const uploadResponse = await uploadResume(file, sessionId);
-
-        // Step 2: Add the user's confirmation message and the AI's response to the chat.
         const userFileMessage = {
           message_id: `user_file_${Date.now()}`,
           message: `You sent a file: ${file.name}`,
@@ -71,30 +67,26 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
           timestamp: new Date().toISOString()
         };
         
-        // The backend's 'upload_resume' view should return the AI's response.
         if (uploadResponse.success && uploadResponse.ai_response) {
           setMessages(prev => [...prev, userFileMessage, uploadResponse.ai_response]);
-          // Speak the AI's response after the file is analyzed.
           
         } else {                     
-          // This handles cases where the upload works but the AI fails to respond.
+          
           throw new Error("File upload succeeded, but no AI response was received.");
         }
 
       } catch (error) {
         console.error('Error uploading file:', error);
         const errorMessage = { message_id: `err_${Date.now()}`, message: "Sorry, there was a problem uploading your file. Please try again.", sender: 'ai', timestamp: new Date().toISOString() };
-        // Show the user's file message even on error, so they know the app tried.
         setMessages(prev => [...prev, { message_id: `user_file_${Date.now()}`, message: `Failed to send file: ${file.name}`, sender: 'user', timestamp: new Date().toISOString() }, errorMessage]);
       } finally {
-        // Reset the state regardless of success or failure.
+        
         setSelectedFile(null);
         setInputMessage('');
         setIsTyping(false);
         inputRef.current?.focus();
       }
 
-    // --- LOGIC FOR HANDLING TEXT MESSAGES (YOUR ORIGINAL CODE, UNCHANGED) ---
     } else {
       const userMessage = { 
         message_id: `user_${Date.now()}`,
@@ -141,12 +133,11 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
     const file = event.target.files[0];
     if (file) {
       setSelectedFile(file);
-      // Optional: show a confirmation message in the input bar
       setInputMessage(`File selected: ${file.name}`); 
     }
   };
 
-  // --- NEW JSX FOR THE VISUAL DESIGN ---
+
   
   return (
     <div className="h-screen w-screen flex flex-col items-center justify-center p-3 sm:p-4 md:p-6 lg:p-8 text-white relative overflow-hidden">
@@ -204,7 +195,7 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
               <div className="outline-black mt-0 text-center py-1.5 sm:py-2 mb-2 sm:mb-3 bg-white bg-opacity-100 text-black rounded-full font-light text-sm sm:text-base md:text-lg">
                 Chat Log
               </div>
-              {/* Chat history in a rounded container like Figma */}
+              {/* Chat history*/}
               <div className="bg-white bg-opacity-0 text-black backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-3 max-h-24 sm:max-h-27 md:max-h-33 overflow-hidden outline-white">
                 <ul className="text-xs sm:text-xs space-y-0.5 sm:space-y-1 overflow-y-auto pr-1 sm:pr-1.5 custom-scrollbar">
                   {messages.map(msg => (
@@ -234,10 +225,10 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
   <div ref={messagesEndRef} />
 </div>
 
-{/* Input area - FIXED AT BOTTOM */}
+{/* Input area */}
 <div className="mt-2 sm:mt-3 md:mt-4 flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-shrink-0">
   
-  {/* Item 1: The Input Bar */}
+  {/* The Input Bar */}
   <div className="input-glow-line flex-1 flex items-center gap-1.5 sm:gap-2 bg-white text-black text-sm sm:text-base backdrop-blur-lg rounded-full p-0.5 sm:p-1.5">
     <input 
       ref={inputRef}
@@ -259,7 +250,7 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
     </button>
   </div>
   
-  {/* --- START: NEW ATTACHMENT BUTTON AND HIDDEN INPUT --- */}
+  {/* --- ATTACHMENT BUTTON AND HIDDEN INPUT --- */}
   <input
     type="file"
     ref={fileInputRef}
@@ -275,7 +266,7 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
     <Paperclip size={24} className="hidden md:block" />
   </button>
 
-  {/* Item 2: The Standalone Mic Button */}
+  {/*The Standalone Mic Button */}
   <button className="p-1.5 sm:p-2 md:p-3 bg-black bg-opacity-100 rounded-full hover:bg-opacity-80 transition text-white flex-shrink-0">
     <Mic size={18} className="sm:hidden" />
     <Mic size={20} className="hidden sm:block md:hidden" />
@@ -332,15 +323,13 @@ const ChatInterface = ({ sessionData, onNavigateToRoadmap }) => {
   );
 };
 
-// UPDATED MessageBubble component to better match Figma
+
 const MessageBubble = ({ message, onNavigate }) => {
   const isUser = message.sender === 'user';
   
-  // Fixed classes - text color only defined here, not in paragraph
   const userBubbleClass = 'bg-[#64855f]/75 text-white';
   const aiBubbleClass = 'bg-white/10 text-white/80'; // Change this color as needed
 
-  // --- Link Detection Logic ---
   const roadmapLinkText = '[View Your Roadmap]';
   const containsRoadmapLink = message.message.includes(roadmapLinkText);
 
@@ -363,7 +352,7 @@ const MessageBubble = ({ message, onNavigate }) => {
         ${isUser ? userBubbleClass : aiBubbleClass}
       `}>
         {containsRoadmapLink ? (
-          // If it's the special link, render a button
+          
           <div>
             <p className="whitespace-pre-wrap leading-relaxed opacity-90 break-words text-xs sm:text-sm mb-2">
               {message.message.split(roadmapLinkText)[0]} {/* Show text before the link */}
@@ -376,7 +365,7 @@ const MessageBubble = ({ message, onNavigate }) => {
             </button>
           </div>
         ) : (
-          // Otherwise, render the normal message text - NO text color classes here
+          
           <p className="whitespace-pre-wrap leading-relaxed opacity-90 hyphens-none break-words text-xs sm:text-sm">
             {message.message}
           </p>

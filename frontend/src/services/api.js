@@ -1,4 +1,3 @@
-// Use environment variable for production, fallback to proxy for development
 const API_BASE_URL = process.env.REACT_APP_API_URL || '/api';
 
 async function makeRequest(endpoint, options = {}) {
@@ -12,7 +11,7 @@ async function makeRequest(endpoint, options = {}) {
     console.log('Response status:', response.status);
     console.log('Response headers:', response.headers);
     
-    // Check if response is JSON
+    
     const contentType = response.headers.get('content-type');
     if (!contentType || !contentType.includes('application/json')) {
       const textResponse = await response.text();
@@ -55,15 +54,14 @@ export const getRoadmap = async (sessionId) => {
 };
 
 export const uploadResume = async (file, sessionId) => {
-  // We use FormData to handle file uploads, which is different from JSON.
+  
   const formData = new FormData();
-  formData.append('resume', file); // 'resume' is the key the backend will look for.
+  formData.append('resume', file); 
   formData.append('session_id', sessionId);
 
   try {
     console.log('Uploading file to:', `${API_BASE_URL}/resume/upload/`);
     
-    // We use a separate fetch call here because FormData handles its own headers.
     const response = await fetch(`${API_BASE_URL}/resume/upload/`, {
       method: 'POST',
       body: formData,

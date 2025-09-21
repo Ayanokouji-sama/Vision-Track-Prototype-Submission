@@ -9,7 +9,7 @@ const Questionnaire = ({ onComplete }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // UPDATED: The questionnaire is now shorter as requested.
+  
   const questions = [
     { id: 'status', question: 'To start, what is your current status?', type: 'select', options: [
         { value: 'school_student', label: 'School Student' }, { value: 'college_student', label: 'College Student' }, { value: 'passout', label: 'Professional/Passout' }
@@ -28,7 +28,7 @@ const Questionnaire = ({ onComplete }) => {
   };
 
   const handleNext = () => {
-    // Basic validation before proceeding
+    
     if (!currentValue) {
         setError('Please provide an answer.');
         return;
@@ -77,7 +77,7 @@ const Questionnaire = ({ onComplete }) => {
 return (
     <div 
   className="h-screen w-screen bg-cover bg-center bg-no-repeat flex flex-col items-center justify-center p-3 sm:p-4 md:p-6 lg:p-8 text-white relative overflow-hidden">
-        {/* Header with Logo */}
+        
 <div className="absolute top-4 sm:top-6 md:top-8 left-4 sm:left-6 md:left-8 flex items-center gap-2 sm:gap-3 md:gap-4 lg:gap-5">
     <MyLogo className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" />
     
@@ -88,14 +88,14 @@ return (
     </span>
 </div>
       
-        {/* Glassmorphism Card */}
+        
 <div className="bg-white bg-opacity-5 backdrop-blur-md border border-white/50 rounded-xl sm:rounded-2xl shadow-xl p-3 sm:p-4 md:p-6 w-full max-w-xs sm:max-w-sm md:max-w-md flex flex-col">
     
     <h2 className="text-base sm:text-lg md:text-xl font-light text-center mb-4 sm:mb-6 mt-3 sm:mt-4 md:mt-6 px-2">
     {currentQuestion.question}
     </h2>
 
-    {/* Divider line */}
+    
     <div className="w-32 sm:w-36 md:w-44 h-px bg-white opacity-50 my-2 sm:my-3 mb-4 sm:mb-6 md:mb-8 mx-auto"></div>
     
     <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6 md:mb-8 min-h-[90px] sm:min-h-[120px]">
@@ -134,17 +134,17 @@ return (
     )}
 </div>
 
-    {/* Bottom divider line - ADJUSTED */}
+    
     <div className="w-32 sm:w-36 md:w-44 h-px bg-white opacity-50 my-2 sm:my-3 mx-auto"></div>
 
-    {/* Styled Error Message - ADJUSTED */}
+    
     {error && (
         <div className="bg-red-500/20 border border-red-500 text-white p-2 sm:p-3 mb-3 sm:mb-4 rounded-md sm:rounded-lg text-center text-xs sm:text-sm">
             <p>{error}</p>
         </div>
     )}
     
-    {/* New Navigation and Progress Area - ADJUSTED */}
+    
     <div className="flex justify-between items-center mt-auto pt-2">
         <button 
             onClick={handleBack} 

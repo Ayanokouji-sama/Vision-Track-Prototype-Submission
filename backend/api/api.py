@@ -9,16 +9,9 @@ import uuid
 def submit_questionnaire(request):
     """Handle questionnaire submission from React frontend"""
     try:
-        # Parse the JSON data from the request
-        data = json.loads(request.body)
-        
-        # Log the received data for debugging
+       
+        data = json.loads(request.body)     
         print("Received questionnaire data:", data)
-        
-        # Here you can add your questionnaire processing logic
-        # For example, save to database, process with AI, etc.
-        
-        # For now, just return success with the received data
         return JsonResponse({
             'status': 'success',
             'message': 'Questionnaire submitted successfully',
@@ -51,9 +44,6 @@ def send_message(request):
         
         print(f"Received message: {message} for session: {session_id}")
         
-        # Here you would integrate with your AI/chatbot logic
-        # For now, return a simple response
-        
         return JsonResponse({
             'status': 'success',
             'message': 'Message received',
@@ -79,11 +69,7 @@ def send_message(request):
 def get_chat_history(request, session_id):
     """Get chat history for a specific session"""
     try:
-        print(f"Requested chat history for session: {session_id}")
-        
-        # Here you would fetch chat history from database
-        # For now, return empty history
-        
+        print(f"Requested chat history for session: {session_id}")        
         return JsonResponse({
             'status': 'success',
             'session_id': str(session_id),

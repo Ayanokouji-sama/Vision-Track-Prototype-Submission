@@ -3,7 +3,7 @@ import { Menu, User } from 'lucide-react';
 import { ReactComponent as MyLogo } from '../assets/my-logo.svg';
 import { getRoadmap } from '../services/api';
 
-// Helper function to fetch data from your API
+
 async function fetchRoadmapData(sessionId) {
     const response = await fetch(`/api/roadmap/${sessionId}/`);
     if (!response.ok) {
@@ -12,23 +12,22 @@ async function fetchRoadmapData(sessionId) {
     return response.json();
 }
 
-// A single card component to display a career option
 const CareerCard = ({ option }) => {
     return (
-        // --- CHANGES: Reduced padding (p-4) and margin-bottom (mb-4) ---
+       
         <div className="bg-white bg-opacity-5 backdrop-blur-lg border border-white/40 rounded-2xl shadow-lg p-4 mb-4">
-            {/* --- CHANGE: Smaller title font size (text-xl) --- */}
+           
             <h3 className="text-xl font-bold font-roboto-flex text-white opacity-90 mb-2">{option.title || option['Occupation Title']}</h3>
             
-            {/* --- CHANGE: Smaller body font size (text-sm) --- */}
+            
             <p className="text-white font-light font-roboto-flex opacity-80 text-sm mb-3">{option.reasoning}</p>
 
             <div className="mb-3">
-                {/* --- CHANGE: Smaller subheading font size (text-base) --- */}
+                
                 <h4 className="font-normal font-roboto-flex text-white opacity-80 text-base mb-2">Key Skills Required:</h4>
                 <div className="flex flex-wrap gap-2">
                     {option.skills && option.skills.map((skill, index) => (
-                        // --- CHANGE: Smaller skill "pills" ---
+                        
                         <span key={index} className="bg-white/80 text-black opacity-80 text-xs font-medium px-2.5 py-1 rounded-full">
                             {skill}
                         </span>
@@ -74,7 +73,7 @@ const CareerCard = ({ option }) => {
 };
 
 
-// The main page component
+
 const CareerRoadmap = ({ sessionData, onStartNewSession }) => {
     const sessionId = sessionData?.session_id;
     const [roadmapData, setRoadmapData] = useState(null);
@@ -125,12 +124,12 @@ const CareerRoadmap = ({ sessionData, onStartNewSession }) => {
         </div>
     </div>
 
-    {/* Center container (auto width) */}
+   
     <div className="flex justify-center">
         <MyLogo className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" />
     </div>
 
-    {/* Right container (takes up 1/3, content pushed to the right) */}
+    
     <div className="w-1/3 flex justify-end">
         <button className="p-1.5 sm:p-2 md:p-3 bg-black bg-opacity-80 rounded-full hover:bg-opacity-70 transition">
             <User size={20} className="text-white sm:hidden" />
@@ -141,7 +140,7 @@ const CareerRoadmap = ({ sessionData, onStartNewSession }) => {
         </header>
         
         <div className="max-w-7xl mx-auto">
-            {/* The title and subtitle text should be white to be visible */}
+         
             <h1 className="text-3xl font-extrabold text-white mb-1 text-center">Your Personalized Career Roadmap</h1>
             <p className="text-lg text-white/90 font-glory mb-6 text-center">Here are a few potential paths based on our conversation.</p>
             

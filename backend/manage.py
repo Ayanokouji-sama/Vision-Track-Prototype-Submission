@@ -1,7 +1,10 @@
-#!/usr/bin/env python
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
+
+import pathlib
+path = pathlib.Path(__file__).resolve().parent.parent
+sys.path.append(str(path))
 
 
 def main():

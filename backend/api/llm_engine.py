@@ -2,29 +2,13 @@ import json
 import re
 from django.conf import settings
 from groq import Groq
-
-# LangChain components for document processing
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-
-
-
-# Local module import
 from .youtube import get_youtube_courses
-
-# --- Initialization ---
-
-# Groq client for fast LLM inference
 client = Groq(api_key=settings.GROQ_API_KEY)
 
-# Embeddings model provided by Cohere.
-# This is a free, API-based service. Make sure you have set your COHERE_API_KEY.
-
-
-
-# --- Resume Processing Function ---
 def process_resume(file_path: str):
     """
     Reads a resume file (PDF), splits it into chunks, and returns a searchable
@@ -33,18 +17,16 @@ def process_resume(file_path: str):
     if not file_path:
         return None
     try:
-        # 1. Load the PDF document
+        
         loader = PyPDFLoader(file_path)
         pages = loader.load()
 
-        # 2. Split the document into chunks for processing
+        
         text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
         docs = text_splitter.split_documents(pages)
 
-        # 3. Set up the embeddings model
         embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
-        # 4. Create the vector store from the document chunks
         vector_store = FAISS.from_documents(docs, embeddings)
 
         print(f"Successfully processed resume and created vector store: {file_path}")
@@ -54,7 +36,6 @@ def process_resume(file_path: str):
         print(f"Error processing resume file: {e}")
         return None
 
-# --- Main AI Function (Uses Groq) ---
 def chat_with_ai(context: dict, message: str, history: str):
     """
     Generates an AI response using the Groq API.
@@ -69,7 +50,6 @@ def chat_with_ai(context: dict, message: str, history: str):
             resume_context = " ".join([chunk.page_content for chunk in relevant_chunks])
             print("Found relevant resume context.")
 
-    # Construct the prompt for the Groq API
     prompt = f"""
     You are an expert career counselor AI named Marvin. Your goal is to have a natural, multi-step conversation.
 
@@ -99,7 +79,7 @@ def chat_with_ai(context: dict, message: str, history: str):
     Your next response as the AI Counselor:
     """
 
-    # Groq API call for fast text generation
+   
     chat_completion = client.chat.completions.create(
         messages=[
             {"role": "user", "content": prompt}
@@ -112,7 +92,6 @@ def chat_with_ai(context: dict, message: str, history: str):
     return chat_completion.choices[0].message.content
 
 
-# --- Roadmap Generation (Uses Groq) ---
 def generate_career_roadmap(session, history_text):
     """
     Generates a career roadmap using the Groq API.
@@ -138,7 +117,7 @@ def generate_career_roadmap(session, history_text):
         Each object MUST have these exact keys: "title" (string), "skills" (list of strings), "reasoning" (string).
         DO NOT add any text before or after the JSON object.
         """
-    else:  # For college students and professionals
+    else:  
         prompt = f"""
         Analyze the conversation and resume context.
         Chat History: {history_text}
@@ -152,7 +131,6 @@ def generate_career_roadmap(session, history_text):
         - Each string MUST be a specific, searchable skill or course name (e.g., "User Interface Design", "UX Research Methods").
         """
 
-    # Groq API call for structured JSON generation
     chat_completion = client.chat.completions.create(
         messages=[
             {"role": "user", "content": prompt}

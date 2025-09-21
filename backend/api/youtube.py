@@ -1,5 +1,3 @@
-# In backend/api/youtube.py
-
 from googleapiclient.discovery import build
 from django.conf import settings
 
@@ -7,7 +5,7 @@ def get_youtube_courses(skill, max_results=1):
     """
     Search YouTube for a course/tutorial about a specific skill.
     """
-    # Assumes you have YOUTUBE_API_KEY in your settings.py file
+    
     API_KEY = settings.YOUTUBE_API_KEY
     YOUTUBE_API_SERVICE_NAME = "youtube"
     YOUTUBE_API_VERSION = "v3"
@@ -20,7 +18,7 @@ def get_youtube_courses(skill, max_results=1):
             part="snippet",
             type="video",
             maxResults=max_results,
-            videoCategoryId="27" # Category ID for "Education"
+            videoCategoryId="27" 
         )
         response = request.execute()
         

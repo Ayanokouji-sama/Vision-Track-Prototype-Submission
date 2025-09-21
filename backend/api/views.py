@@ -12,9 +12,8 @@ def submit_questionnaire(request):
     if serializer.is_valid():
         session = serializer.save()
         
-        # --- NEW: Generate a dynamic welcome message using the LLM ---
         context = { "name": session.name, "status": session.status, "age": session.age }
-        # The initial message is a placeholder to trigger the "Phase 1" welcome logic in the LLM.
+
         welcome_message = chat_with_ai(context, "The user has just completed the questionnaire and joined the chat.", "")
         
         ChatMessage.objects.create(session=session, sender='ai', message=welcome_message)
@@ -38,21 +37,17 @@ def send_message(request):
     try:
         session = UserSession.objects.get(session_id=session_id)
         
-        # Save the user's message
+        
         ChatMessage.objects.create(session=session, sender='user', message=message_text)
 
-
-         # 1. Check if the user is explicitly asking for the roadmap
         user_wants_roadmap = 'roadmap' in message_text.lower() or 'career plan' in message_text.lower()
 
-         # --- ROADMAP TRIGGER LOGIC ---
-         # First, get the total message count for this session
         message_count = ChatMessage.objects.filter(session=session).count()
         limit_reached = message_count >= 20
-        # Check if the message limit is reached AND the roadmap hasn't been created yet
+        
         if (limit_reached or user_wants_roadmap) and not session.roadmap_data:
             
-            # This part of the logic is unchanged. It generates and saves the roadmap.
+            
             history_queryset = ChatMessage.objects.filter(session=session).order_by("timestamp")
             history_text = "\n".join([f"{msg.get_sender_display()}: {msg.message}" for msg in history_queryset])
             
@@ -64,20 +59,17 @@ def send_message(request):
             
             ai_message = ChatMessage.objects.create(session=session, sender='ai', message=final_ai_message_text)
         else:
-            # --- NORMAL CONVERSATION FLOW ---
-            # If the limit isn't reached, continue the conversation as usual.
-        
-            # Get the full conversation history to provide context to the LLM
+           
             history_queryset = ChatMessage.objects.filter(session=session).order_by("timestamp")
             history_text = "\n".join([f"{msg.get_sender_display()}: {msg.message}" for msg in history_queryset])
         
-            # Prepare the context from the user's session data
+            
             context = { "name": session.name, "status": session.status, "age": session.age }
         
-            # Call the LLM to get the next response
+            
             ai_response_text = chat_with_ai(context, message_text, history_text)
         
-            # Save the AI's response
+           
             ai_message = ChatMessage.objects.create(session=session, sender='ai', message=ai_response_text)
         
         return Response({
@@ -136,15 +128,8 @@ def upload_resume(request):
             status=status.HTTP_404_NOT_FOUND
         )
 
-    # Assign the uploaded file to the model field and save the session
     session.resume_file = resume_file
     session.save()
-
-    # --- LLM Trigger (Optional) ---
-    # You could immediately trigger the LLM to analyze the resume and send a new message.
-    # For now, we'll just confirm the upload was successful.
-    
-    # Create a confirmation message to add to the chat history
     ai_message_text = f"Thank you for uploading your resume, '{resume_file.name}'. I will review it now. What specific roles are you interested in?"
     
     ai_message = ChatMessage.objects.create(
